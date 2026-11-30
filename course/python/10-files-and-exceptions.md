@@ -9,6 +9,10 @@ tags: [文件, 异常, JSON, CSV]
 # 第 10 章 文件与异常
 
 > 本章目标：读写文件、处理路径与结构化数据，用异常机制让程序在出错时保持可控。
+>
+> **打个比方**：文件像一本笔记本，程序关掉之后数据还在；异常处理像安全气囊，出错时不一定能避免事故，但能让程序不至於直接「车毁人亡」。
+>
+> 只会打印结果的程序是玩具，能把数据存下来、出错还能继续跑的程序才是工具。
 
 ## 10.1 打开与关闭文件
 
@@ -199,6 +203,55 @@ def withdraw(balance, amount):
 | `except Exception: pass` | 隐藏问题，至少记录日志 |
 | 文件不存在直接 `open` | 会报 `FileNotFoundError`，先判断或捕获 |
 | JSON 里有 `datetime` 等对象 | 默认不可序列化，需先转换 |
+
+## 实战案例：CSV 通讯录导入导出
+
+**需求**：把联系人保存到 CSV，程序重启后还能读回来；遇到缺失字段的坏数据要跳过，而不是整个崩溃。
+
+```python
+import csv
+from pathlib import Path
+
+FILE = Path("contacts.csv")
+
+
+def load_contacts(path=FILE):
+    if not path.exists():
+        return []
+    contacts = []
+    with path.open(newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            try:
+                contacts.append({
+                    "name": row["name"].strip(),
+                    "phone": row["phone"].strip(),
+                })
+            except (KeyError, AttributeError):
+                print("跳过一行格式错误的数据")
+    return contacts
+
+
+def save_contacts(contacts, path=FILE):
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["name", "phone"])
+        writer.writeheader()
+        writer.writerows(contacts)
+
+
+contacts = load_contacts()
+contacts.append({"name": "小明", "phone": "13800000000"})
+save_contacts(contacts)
+print(f"共保存 {len(contacts)} 条联系人")
+```
+
+**几个容易忽略的细节**：
+
+- `newline=""` 是 CSV 模块的推荐写法，避免 Windows 下多出空行；
+- `encoding="utf-8"` 防止中文乱码；
+- 文件不存在时返回空列表，而不是直接报错；
+- 单行格式错误只跳过这一行，不影响其他数据。
+
+**小挑战**：增加「按姓名查找」功能，并把结果打印成对齐的表格。
 
 ## 10.10 本章小结
 

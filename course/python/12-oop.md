@@ -9,6 +9,10 @@ tags: [面向对象, 类, 继承]
 # 第 12 章 面向对象编程
 
 > 本章目标：用类和对象组织复杂程序，掌握封装、继承、多态与常见魔术方法。
+>
+> **打个比方**：类像饼干模具，对象像压出来的一块块饼干。模具决定形状，每块饼干又可以有自己的花纹（属性）。
+>
+> 面向对象不是为了「显得高级」，而是当程序里出现「用户、订单、商品」这些角色时，能把数据和操作它们的方法放在一起。
 
 ## 12.1 类与对象
 
@@ -218,6 +222,70 @@ class Car:
 | `__init__` 写成 `__int__` | 构造方法不会执行 |
 | 继承过深 | 难维护，优先组合 |
 | 直接改 `_balance` | 绕过校验，破坏封装 |
+
+## 实战案例：图书馆借阅系统
+
+**需求**：管理书籍，支持添加、借出、归还、查询可借书籍；借已借出的书或借不存在的书要给出明确错误。
+
+```python
+from dataclasses import dataclass
+
+
+@dataclass
+class Book:
+    title: str
+    author: str
+    borrowed: bool = False
+
+
+class Library:
+    def __init__(self):
+        self.books = []
+
+    def add(self, book):
+        self.books.append(book)
+
+    def borrow(self, title):
+        for book in self.books:
+            if book.title == title:
+                if book.borrowed:
+                    raise ValueError("这本书已被借出")
+                book.borrowed = True
+                return book
+        raise ValueError("没有这本书")
+
+    def return_book(self, title):
+        for book in self.books:
+            if book.title == title:
+                book.borrowed = False
+                return
+        raise ValueError("没有这本书")
+
+    def available(self):
+        return [book.title for book in self.books if not book.borrowed]
+
+
+library = Library()
+library.add(Book("Python 入门", "张三"))
+library.add(Book("数据结构", "李四"))
+
+library.borrow("Python 入门")
+print("可借：", library.available())
+```
+
+输出：
+
+```text
+可借： ['数据结构']
+```
+
+**为什么这样设计**：
+
+- `Book` 只负责「一本书长什么样」，用 `dataclass` 省掉重复的初始化代码；
+- `Library` 负责「一堆书的管理规则」，书的状态变化都走它的方法；
+- 非法操作抛异常，调用方必须处理，而不是悄悄返回一个错误结果。
+
+**小挑战**：增加 `EBook(Book)` 子类，多一个 `file_size` 属性，并让 `available()` 输出「书名（电子版）」。
 
 ## 12.9 本章小结
 

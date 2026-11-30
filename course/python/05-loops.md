@@ -9,6 +9,10 @@ tags: [流程控制, 循环]
 # 第 5 章 循环
 
 > 本章目标：用 `while` 和 `for` 重复执行代码，掌握计数、累加、遍历与循环控制。
+>
+> **打个比方**：循环就是流水线。`for` 像「把一箱苹果逐个拿起来检查」，`while` 像「一直跑到终点线为止」。`break` 是紧急停车，`continue` 是跳过这个次品继续下一个。
+>
+> 不会循环，程序只能干一件事；会了循环，程序才能处理成百上千条数据。
 
 ## 5.1 while 循环
 
@@ -169,6 +173,48 @@ for n in nums[:]:
     if n % 2 == 0:
         nums.remove(n)
 ```
+
+## 实战案例：班级成绩统计器
+
+**需求**：不断输入成绩，输入 -1 结束；统计人数、总分、平均分、最高分和不及格人数。
+
+**思路**：这是「累加 + 计数 + 求最值 + 提前结束」的组合，几乎涵盖了循环最常用的套路。
+
+```python
+total = 0
+count = 0
+highest = 0
+failed = 0
+
+while True:
+    score = int(input("成绩（-1 结束）："))
+    if score == -1:
+        break
+    if score < 0 or score > 100:
+        print("成绩需在 0~100 之间")
+        continue
+
+    total += score
+    count += 1
+
+    if score > highest:
+        highest = score
+    if score < 60:
+        failed += 1
+
+if count == 0:
+    print("没有录入任何成绩")
+else:
+    print(f"人数：{count}")
+    print(f"总分：{total}")
+    print(f"平均分：{total / count:.2f}")
+    print(f"最高分：{highest}")
+    print(f"不及格人数：{failed}")
+```
+
+**关键点**：`break` 负责结束录入，`continue` 负责跳过非法成绩；`count == 0` 的判断放在循环后面，避免除以 0。
+
+**小挑战**：再加一个「最低分」，想想初始值应该设成多少才不会被真实成绩干扰。
 
 ## 5.8 本章小结
 

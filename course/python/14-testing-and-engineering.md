@@ -9,6 +9,10 @@ tags: [测试, 调试, 日志, 工程化]
 # 第 14 章 测试、调试与工程化
 
 > 本章目标：让代码可验证、可排查、可维护，掌握 pytest、logging、调试与项目规范。
+>
+> **打个比方**：测试像出厂质检，不是不信任装配工人，而是保证每台机器都按同一标准工作；日志像行车记录仪，平时不起眼，出事时能还原现场。
+>
+> 会写代码只是及格线，能证明代码没坏、坏了能查，才是能交付。
 
 ## 14.1 为什么需要测试
 
@@ -202,6 +206,60 @@ my_project/
 | 用 `print` 当日志 | 无法分级、无法关闭 |
 | 捕获异常后不记录 | 问题被隐藏 |
 | 测试里用真实网络/数据库 | 用 mock 或临时文件 |
+
+## 实战案例：给运费计算器补测试
+
+**需求**：第 4 章的运费规则已经写成了函数，现在要证明它在各种情况下都算对，并且重量非法时会报错。
+
+先把业务逻辑单独放进 `shipping.py`：
+
+```python
+def shipping_fee(weight, region="普通", vip=False):
+    if weight <= 0:
+        raise ValueError("重量必须大于 0")
+
+    fee = 10 if weight <= 1 else 10 + (weight - 1) * 5
+    if region in ("新疆", "西藏"):
+        fee += 8
+    if vip:
+        fee *= 0.8
+    return fee
+```
+
+测试文件 `test_shipping.py`：
+
+```python
+import pytest
+
+from shipping import shipping_fee
+
+
+@pytest.mark.parametrize("weight,region,vip,expected", [
+    (1, "普通", False, 10),
+    (3, "普通", False, 20),
+    (3, "新疆", True, 22.4),
+])
+def test_shipping_fee(weight, region, vip, expected):
+    assert shipping_fee(weight, region, vip) == pytest.approx(expected)
+
+
+def test_invalid_weight():
+    with pytest.raises(ValueError):
+        shipping_fee(0)
+```
+
+**为什么用 `pytest.approx`**：浮点数计算 `28 * 0.8` 可能得到 `22.400000000000002`，直接 `==` 会失败。`approx` 允许微小误差。
+
+**加一行日志**：
+
+```python
+import logging
+
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+logging.info("运费计算：%.2f 元", shipping_fee(3, "新疆", True))
+```
+
+**小挑战**：再加一个用例，验证「会员 + 西藏 + 10kg」的运费；先手算，再让测试告诉你对不对。
 
 ## 14.8 本章小结
 

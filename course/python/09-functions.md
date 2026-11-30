@@ -9,6 +9,10 @@ tags: [函数, 参数, 作用域]
 # 第 9 章 函数
 
 > 本章目标：把代码拆成可复用的函数，掌握参数传递、返回值、作用域与递归。
+>
+> **打个比方**：函数像一台豆浆机。放进黄豆（参数），按下开关（调用），倒出豆浆（返回值）。换不同的豆子，就得到不同的豆浆；机器本身不用重造。
+>
+> 函数的意义不是「让代码变短」，而是「让每段逻辑只负责一件事」，出问题时能快速定位。
 
 ## 9.1 定义与调用
 
@@ -233,6 +237,46 @@ print(average.__doc__)
 | 参数顺序错误 | 位置参数顺序要一致 |
 | 递归没有终止条件 | `RecursionError` |
 | 在函数内直接改全局变量 | 需要 `global`，但应尽量避免 |
+
+## 实战案例：个人财务工具箱
+
+**需求**：把「解析金额、计算月结余、格式化报告」拆成三个函数，再组合使用。
+
+```python
+def parse_amount(text):
+    """把 '1,200 元' 解析成 1200.0。"""
+    cleaned = text.replace(",", "").replace("元", "").strip()
+    return float(cleaned)
+
+
+def monthly_summary(income, expenses):
+    """返回（总支出，结余）。"""
+    total = sum(expenses)
+    return total, income - total
+
+
+def format_report(income, total, balance):
+    return (
+        f"收入：{income:.2f} 元\n"
+        f"支出：{total:.2f} 元\n"
+        f"结余：{balance:.2f} 元"
+    )
+
+
+income = parse_amount(input("本月收入："))
+expenses = [
+    parse_amount(input("支出 1：")),
+    parse_amount(input("支出 2：")),
+    parse_amount(input("支出 3：")),
+]
+
+total, balance = monthly_summary(income, expenses)
+print(format_report(income, total, balance))
+```
+
+**为什么要拆函数**：`parse_amount` 只负责解析，`monthly_summary` 只负责算钱，`format_report` 只负责展示。以后要支持「元/美元」，只改第一个函数即可。
+
+**小挑战**：给 `monthly_summary` 加一个参数 `fixed_cost=0`，把房租等固定支出也算进去。
 
 ## 9.9 本章小结
 

@@ -9,6 +9,10 @@ tags: [数据结构, 列表, 元组]
 # 第 6 章 列表与元组
 
 > 本章目标：用列表保存一组有序数据，掌握增删改查、切片、排序、推导式，并理解元组的用途。
+>
+> **打个比方**：列表像一排带编号的储物柜，`nums[0]` 是第一个柜子，`append` 是在末尾再加一个柜子；元组像封好的快递盒，里面的东西不能换，但可以整体搬走。
+>
+> 有了列表，你就能从「存一个值」升级到「管理一批值」。
 
 ## 6.1 列表的创建与访问
 
@@ -205,6 +209,42 @@ print(rest)    # [2, 3, 4]
 | `b = a` 以为复制 | 这是引用，复制用 `a.copy()` |
 | `(1)` 当成元组 | 单元素要写 `(1,)` |
 | `sort()` 后赋值 | `sort()` 返回 `None`，应使用 `sorted()` |
+
+## 实战案例：读书清单管理器
+
+**需求**：用菜单循环管理书单，支持添加、删除、查看（按书名排序）、统计。
+
+```python
+books = []
+
+while True:
+    print("\n1 添加  2 删除  3 查看  4 统计  0 退出")
+    choice = input("选择：")
+
+    if choice == "1":
+        books.append(input("书名："))
+    elif choice == "2":
+        name = input("要删除的书名：")
+        if name in books:
+            books.remove(name)
+        else:
+            print("书单里没有这本书")
+    elif choice == "3":
+        for index, book in enumerate(sorted(books), start=1):
+            print(f"{index}. {book}")
+    elif choice == "4":
+        print(f"共 {len(books)} 本，去重后 {len(set(books))} 本")
+    elif choice == "0":
+        break
+    else:
+        print("无效选择")
+```
+
+**这个案例串起了**：`append` 添加、`remove` 按值删除、`in` 判断存在、`sorted` 排序、`enumerate` 编号、`len` 统计。
+
+**注意**：`remove` 找不到值会报错，所以先用 `in` 判断。真实项目里还要处理空输入和重复书名。
+
+**小挑战**：把查看改成「按书名长度排序」，用 `sorted(books, key=len)`。
 
 ## 6.10 本章小结
 

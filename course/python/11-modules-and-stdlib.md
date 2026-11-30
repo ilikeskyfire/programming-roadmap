@@ -9,6 +9,10 @@ tags: [模块, 包, 标准库, 虚拟环境]
 # 第 11 章 模块、包与标准库
 
 > 本章目标：把代码拆成模块与包，会用虚拟环境和 pip，熟悉最常用的标准库。
+>
+> **打个比方**：模块像一个个工具箱，包像把工具箱分层的工具柜；虚拟环境则像给每个项目单独准备的厨房，调料不会串味。
+>
+> 这一章之后，你写的就不再是「一个文件里的几百行」，而是「一组可以互相调用的零件」。
 
 ## 11.1 导入模块
 
@@ -193,6 +197,58 @@ print(args.a + args.b)
 | 忘记激活虚拟环境 | 包装到全局环境 |
 | 提交 `.venv` | 加入 `.gitignore` |
 | 用相对路径导入失败 | 从项目根目录运行，或使用包结构 |
+
+## 实战案例：文件整理 CLI
+
+**需求**：一条命令把某个目录里的文件按扩展名归类到子文件夹，例如图片进 `jpg/`、文档进 `pdf/`，并支持先预览不移动。
+
+```python
+import argparse
+import shutil
+from pathlib import Path
+
+
+def organize(folder, dry_run=False):
+    folder = Path(folder)
+    moved = 0
+    for file in folder.iterdir():
+        if not file.is_file():
+            continue
+        suffix = file.suffix.lstrip(".").lower() or "others"
+        target_dir = folder / suffix
+        target = target_dir / file.name
+
+        print(f"{file.name} -> {target_dir}/")
+        if not dry_run:
+            target_dir.mkdir(exist_ok=True)
+            shutil.move(str(file), str(target))
+        moved += 1
+
+    print(f"{'预览' if dry_run else '完成'}，共 {moved} 个文件")
+
+
+def main():
+    parser = argparse.ArgumentParser(description="按扩展名整理文件")
+    parser.add_argument("folder", help="要整理的目录")
+    parser.add_argument("--dry-run", action="store_true", help="只预览不移动")
+    args = parser.parse_args()
+    organize(args.folder, args.dry_run)
+
+
+if __name__ == "__main__":
+    main()
+```
+
+使用方式：
+
+```bash
+python3 organize.py ~/Downloads --dry-run
+python3 organize.py ~/Downloads
+```
+
+**设计要点**：默认只预览、加参数才真正移动，是对用户数据的基本尊重；`iterdir` 只处理当前层文件，子目录会被跳过。
+
+**小挑战**：增加 `--keep` 参数，指定某些扩展名不整理。
 
 ## 11.8 本章小结
 

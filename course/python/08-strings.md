@@ -9,6 +9,10 @@ tags: [字符串, 文本处理, 编码]
 # 第 8 章 字符串处理
 
 > 本章目标：熟练处理文本，掌握常用字符串方法、格式化、编码与正则表达式入门。
+>
+> **打个比方**：字符串像一串珠子，单颗不能改，但可以剪一段、接一段、换一种串法。文本处理日常做的就是：清洗、切分、拼接、查找。
+>
+> 用户输入、日志、网页内容、CSV 文件，本质上都是字符串，所以这一章非常实用。
 
 ## 8.1 创建字符串
 
@@ -142,6 +146,42 @@ re.fullmatch(r"\d{11}", "13812345678")  # 完整匹配
 | `split()` 与 `split(" ")` 混淆 | 前者按任意空白切分，后者按单个空格 |
 | 用 `+` 拼接大量字符串 | 性能差，改用 `join` |
 | 文件编码不指定 | Windows 下可能乱码 |
+
+## 实战案例：服务器日志清洗
+
+**需求**：给定几行日志，统计各日志级别数量，并提取所有 ERROR 行。
+
+```python
+raw = """
+2026-11-30 10:00:01 INFO  user login
+2026-11-30 10:01:12 WARN  disk 80%
+2026-11-30 10:02:45 ERROR database timeout
+2026-11-30 10:03:10 INFO  order created
+2026-11-30 10:04:59 ERROR payment failed
+"""
+
+counts = {}
+errors = []
+
+for line in raw.strip().splitlines():
+    parts = line.split()
+    level = parts[2]
+    counts[level] = counts.get(level, 0) + 1
+    if level == "ERROR":
+        errors.append(line)
+
+print("各级别数量：")
+for level, count in counts.items():
+    print(f"{level:<6}{count}")
+
+print("\n错误日志：")
+for line in errors:
+    print(line)
+```
+
+**用到的字符串技能**：`strip()` 去掉首尾空行，`splitlines()` 按行切，`split()` 按空白切，f-string 的 `:<6` 左对齐。
+
+**小挑战**：把日志里的时间提取出来（提示：`parts[0] + " " + parts[1]`；学完正则后也可以用 `re`）。
 
 ## 8.8 本章小结
 

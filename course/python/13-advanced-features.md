@@ -9,6 +9,10 @@ tags: [迭代器, 生成器, 装饰器, 类型注解]
 # 第 13 章 进阶特性
 
 > 本章目标：理解迭代器与生成器、会写装饰器和上下文管理器，能用类型注解提升代码可读性。
+>
+> **打个比方**：生成器像水龙头，拧一下出一杯，不会预先接满一缸水；装饰器像给手机套个壳，不用拆机就能增加防摔功能；上下文管理器像自动门，进出自如，不用记得随手关门。
+>
+> 这些特性不是炫技，而是让你在处理大数据、复用逻辑、管理资源时更从容。
 
 ## 13.1 迭代器协议
 
@@ -220,6 +224,65 @@ print([f() for f in funcs])   # [2, 2, 2]
 funcs = [lambda i=i: i for i in range(3)]
 print([f() for f in funcs])   # [0, 1, 2]
 ```
+
+## 实战案例：日志分析管道
+
+**需求**：逐行读取日志文件，筛出 ERROR 行，统计数量，并给整个分析过程计时。日志可能很大，不能一次性读进内存。
+
+```python
+import functools
+import time
+from pathlib import Path
+
+
+def timer(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} 耗时 {time.perf_counter() - start:.4f}s")
+        return result
+    return wrapper
+
+
+def read_logs(path):
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            yield line.strip()
+
+
+def error_lines(lines):
+    for line in lines:
+        if " ERROR " in line:
+            yield line
+
+
+@timer
+def analyze(path):
+    errors = list(error_lines(read_logs(path)))
+    print(f"错误行数：{len(errors)}")
+    for line in errors[:3]:
+        print(line)
+    return errors
+
+
+if __name__ == "__main__":
+    Path("demo.log").write_text(
+        "2026-11-30 INFO start\n"
+        "2026-11-30 ERROR db timeout\n"
+        "2026-11-30 ERROR pay failed\n",
+        encoding="utf-8",
+    )
+    analyze("demo.log")
+```
+
+**这个案例把三个特性串起来了**：
+
+- `read_logs` 和 `error_lines` 是生成器，日志再大也只占一行内存；
+- `timer` 装饰器不改 `analyze` 的代码，就加上了计时；
+- `Path.write_text` 负责准备演示数据。
+
+**小挑战**：用 `contextlib.contextmanager` 写一个 `timer` 上下文管理器，替换装饰器版本，比较两种写法。
 
 ## 13.8 本章小结
 

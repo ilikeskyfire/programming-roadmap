@@ -9,6 +9,10 @@ tags: [数据结构, 字典, 集合, 哈希]
 # 第 7 章 字典与集合
 
 > 本章目标：用字典保存键值对、用集合去重与做集合运算，理解哈希表的基本思想。
+>
+> **打个比方**：字典像手机通讯录——名字是键，电话是值，按名字一查就能找到；集合像一袋不重复的弹珠，同样颜色的只留一颗。
+>
+> 列表擅长「按顺序放」，字典擅长「按名字找」，集合擅长「去重和比较」。
 
 ## 7.1 字典的创建与访问
 
@@ -207,6 +211,45 @@ print(price.get("apple", 0) * 2)
 | 用列表做键 | 不可哈希，报 `TypeError` |
 | 遍历字典时删除 | 先 `list(d.keys())` |
 | 以为集合有序 | 集合无序，需要顺序用列表 |
+
+## 实战案例：家庭库存管理器
+
+**需求**：用字典记录「物品 → 数量」，支持入库、出库、查看和缺货提醒。
+
+```python
+stock = {}
+
+while True:
+    print("\n1 入库  2 出库  3 查看  4 缺货提醒  0 退出")
+    choice = input("选择：")
+
+    if choice == "1":
+        name = input("物品：")
+        qty = int(input("数量："))
+        stock[name] = stock.get(name, 0) + qty
+    elif choice == "2":
+        name = input("物品：")
+        qty = int(input("数量："))
+        current = stock.get(name, 0)
+        if qty > current:
+            print(f"库存不足，当前只有 {current}")
+        else:
+            stock[name] = current - qty
+    elif choice == "3":
+        for name, qty in sorted(stock.items()):
+            print(f"{name}：{qty}")
+    elif choice == "4":
+        low = [name for name, qty in stock.items() if qty <= 2]
+        print("需要补货：", low if low else "暂无")
+    elif choice == "0":
+        break
+    else:
+        print("无效选择")
+```
+
+**为什么用字典**：按名字查库存平均是 O(1)，比在列表里一个个找快得多；`get(name, 0)` 让第一次入库不用特判。
+
+**小挑战**：增加「删除物品」，并处理物品不存在的情况。
 
 ## 7.10 本章小结
 
