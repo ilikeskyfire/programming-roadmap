@@ -23,6 +23,7 @@
 programming-roadmap/
 ├── README.md          项目说明与学习路线
 ├── docs/              各板块的课程内容与讲义
+├── resources/         各科目精选学习资料（书籍、公开课、练习平台）
 └── .gitignore
 ```
 
